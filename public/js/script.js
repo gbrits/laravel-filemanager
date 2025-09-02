@@ -93,6 +93,43 @@ $(document).ready(function () {
 });
 
 // ======================
+// ==  Search functionality  ==
+// ======================
+
+$('#search-button').click(function() {
+  performSearch();
+});
+
+$('#search-input').on('keypress', function(e) {
+  if (e.which === 13) { // Enter key
+    performSearch();
+  }
+});
+
+$('#clear-search').click(function() {
+  $('#search-input').val('');
+  $('#clear-search').addClass('d-none');
+  loadItems(1); // Reload items without search
+});
+
+$('#search-input').on('input', function() {
+  var searchTerm = $(this).val();
+  if (searchTerm.length > 0) {
+    $('#clear-search').removeClass('d-none');
+  } else {
+    $('#clear-search').addClass('d-none');
+  }
+});
+
+function performSearch() {
+  var searchTerm = $('#search-input').val().trim();
+  if (searchTerm.length > 0) {
+    $('#clear-search').removeClass('d-none');
+    loadItems(1); // Load first page with search results
+  }
+}
+
+// ======================
 // ==  Navbar actions  ==
 // ======================
 
@@ -424,7 +461,8 @@ function createPagination(paginationSetting) {
 
 function loadItems(page) {
   loading(true);
-  performLfmRequest('jsonitems', {show_list: show_list, sort_type: sort_type, page: page || 1}, 'html')
+  var searchTerm = $('#search-input').val() || '';
+  performLfmRequest('jsonitems', {show_list: show_list, sort_type: sort_type, page: page || 1, search: searchTerm}, 'html')
     .done(function (data) {
       selected = [];
       var response = JSON.parse(data);

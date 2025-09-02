@@ -18,9 +18,19 @@ class ItemsController extends LfmController
     public function getItems()
     {
         $currentPage = self::getCurrentPageFromRequest();
+        $search = request()->get('search', '');
 
         $perPage = $this->helper->getPaginationPerPage();
         $items = array_merge($this->lfm->folders(), $this->lfm->files());
+
+        // Apply search filter if search term is provided
+        if (!empty($search)) {
+            $items = array_filter($items, function ($item) use ($search) {
+                return stripos($item->name, $search) !== false;
+            });
+            // Re-index the array after filtering
+            $items = array_values($items);
+        }
 
         return [
             'items' => array_map(function ($item) {
@@ -33,6 +43,7 @@ class ItemsController extends LfmController
             ],
             'display' => $this->helper->getDisplayMode(),
             'working_dir' => $this->lfm->path('working_dir'),
+            'search' => $search, // Include search term in response
         ];
     }
 
